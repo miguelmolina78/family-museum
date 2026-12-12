@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #F5EFE6;
+  --color-surface: #FCF9F4;
+  --color-surface-muted: #EDE4D6;
+  --color-border: #DDD1BE;
+  --color-on-surface: #2E241F;
+  --color-on-surface-muted: #615046;
+
+  --color-primary: #9A5B2C;
+  --color-primary-hover: #7E4820;
+  --color-on-primary: #FFFDF9;
+
+  --color-secondary: #3A5A6B;
+  --color-secondary-hover: #2D4755;
+  --color-on-secondary: #FFFDF9;
+
+  --color-recording: #B84A39;
+  --color-recording-hover: #993A2B;
+  --color-on-recording: #FFFDF9;
+
+  --color-success: #4A6B4E;
+  --color-on-success: #FFFDF9;
+
+  --color-warning-bg: #F8EAD8;
+  --color-warning-text: #7A4419;
+
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-atkinson), system-ui, -apple-system, sans-serif;
+
+  --shadow-album: 0 4px 16px rgba(46, 36, 31, 0.06);
+  --shadow-album-lg: 0 10px 28px rgba(46, 36, 31, 0.09);
+}
+
+html {
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.55;
+  min-height: 100dvh;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-serif);
+}
+
+/* High-contrast accessible focus ring for elderly & keyboard users */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Custom audio player warmth */
+audio {
+  width: 100%;
+  border-radius: 12px;
+}

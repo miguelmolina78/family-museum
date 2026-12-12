@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#9A5B2C"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#FCF9F4" stroke="#DDD1BE" stroke-width="12"/>
+  <rect x="116" y="128" width="280" height="220" rx="28" fill="#F5EFE6" stroke="#9A5B2C" stroke-width="16"/>
+  <circle cx="204" cy="208" r="30" fill="#9A5B2C"/>
+  <path d="M136 322L214 248L268 296L318 242L376 322H136Z" fill="#3A5A6B"/>
+  <text x="256" y="418" text-anchor="middle" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#2E241F">FM</text>
+</svg>
