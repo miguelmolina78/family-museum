@@ -88,13 +88,17 @@ export interface UploadMediaResult {
 export async function uploadFamilyMedia(
   supabase: SupabaseClient,
   familyId: string,
-  folder: "relatives" | "photos" | "videos" | "audios",
+  folder: "relatives" | "photos" | "videos" | "audios" | "stories",
   blob: Blob,
   mimeType?: string
 ): Promise<UploadMediaResult> {
   const resolvedMime = mimeType || blob.type || "application/octet-stream";
   const defaultExt =
-    folder === "audios" ? "webm" : folder === "videos" ? "mp4" : "jpg";
+    folder === "audios" || folder === "stories"
+      ? "webm"
+      : folder === "videos"
+      ? "mp4"
+      : "jpg";
   const ext = getExtensionFromMime(resolvedMime, defaultExt);
   const fileName = `${crypto.randomUUID()}.${ext}`;
   const storagePath = `${familyId}/${folder}/${fileName}`;

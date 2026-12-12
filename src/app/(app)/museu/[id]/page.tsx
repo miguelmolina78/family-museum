@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { useFamily } from "@/components/FamilyContext";
+import { ItemStoriesSection } from "@/components/ItemStoriesSection";
 import { MEDIA_BUCKET, createSignedMediaUrls } from "@/lib/media";
 import type { ItemMedia, MemoryItem, Relative } from "@/types/database";
 
@@ -444,6 +445,9 @@ export default function MemoryDetailPage() {
           </div>
         )}
       </article>
+
+      {/* Collective Family Stories Section */}
+      <ItemStoriesSection itemId={item.id} />
     </div>
   );
 }

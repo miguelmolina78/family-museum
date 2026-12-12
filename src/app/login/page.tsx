@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   FrameCorners,
   EnvelopeSimple,
@@ -12,8 +12,15 @@ import {
 } from "@phosphor-icons/react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const safeNext =
+    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+      ? nextParam
+      : "/museu";
+
   const configured = isSupabaseConfigured();
 
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -52,7 +59,7 @@ export default function LoginPage() {
           return;
         }
 
-        router.replace("/museu");
+        router.replace(safeNext);
         router.refresh();
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -66,7 +73,7 @@ export default function LoginPage() {
         }
 
         if (data.session) {
-          router.replace("/museu");
+          router.replace(safeNext);
           router.refresh();
         } else {
           setInfo(
@@ -87,7 +94,6 @@ export default function LoginPage() {
   return (
     <div className="min-h-[100dvh] bg-background flex items-center justify-center p-5">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="mx-auto h-16 w-16 rounded-[20px] bg-primary text-on-primary flex items-center justify-center shadow-[var(--shadow-album)]">
             <FrameCorners size={36} weight="bold" />
@@ -105,7 +111,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Setup Warning if .env.local is missing */}
         {!configured && (
           <div className="rounded-[18px] bg-warning-bg border border-primary/30 p-4 flex items-start gap-3 text-warning-text">
             <WarningCircle size={26} weight="fill" className="shrink-0 mt-0.5" />
@@ -114,22 +119,20 @@ export default function LoginPage() {
               <p>
                 Copie <code>.env.local.example</code> para{" "}
                 <code>.env.local</code>, adicione sua URL e Chave Anon do
-                Supabase e execute o SQL em{" "}
-                <code>supabase/migrations/001_initial_schema.sql</code>.
+                Supabase e execute as migrations em <code>supabase/migrations/</code>.
               </p>
             </div>
           </div>
         )}
 
-        {/* Auth Card */}
         <div className="rounded-[22px] bg-surface border border-border p-6 sm:p-8 shadow-[var(--shadow-album-lg)]">
           <h2 className="text-2xl font-semibold text-on-surface mb-1">
             {mode === "login" ? "Entrar no Museu" : "Criar Nova Conta"}
           </h2>
           <p className="text-base text-on-surface-muted mb-6">
             {mode === "login"
-              ? "Use o e-mail e a senha da família. Seu acesso ficará salvo neste aparelho."
-              : "Crie a conta para montar o museu privado da sua família."}
+              ? "Use seu e-mail e senha. Seu acesso ficará salvo neste aparelho."
+              : "Crie sua conta para criar um museu ou entrar em um museu da família."}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -224,12 +227,24 @@ export default function LoginPage() {
               className="text-base font-bold text-secondary hover:text-secondary-hover underline underline-offset-4 cursor-pointer"
             >
               {mode === "login"
-                ? "Primeira vez aqui? Criar conta da família"
+                ? "Primeira vez aqui? Criar nova conta"
                 : "Já tem conta? Entrar com e-mail e senha"}
             </button>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[100dvh] bg-background flex items-center justify-center p-6" />
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

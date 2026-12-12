@@ -31,7 +31,7 @@ export default function MuseuPage() {
     try {
       const supabase = createClient();
 
-      const [relativesRes, itemsRes, mediaRes] = await Promise.all([
+      const [relativesRes, itemsRes, mediaRes, storiesRes] = await Promise.all([
         supabase
           .from("relatives")
           .select("*")
@@ -47,16 +47,25 @@ export default function MuseuPage() {
           .select("*")
           .eq("family_id", context.family.id)
           .order("sort_order", { ascending: true }),
+        supabase
+          .from("item_stories")
+          .select("file_size_bytes")
+          .eq("family_id", context.family.id),
       ]);
 
       const rawRelatives = (relativesRes.data ?? []) as Relative[];
       const rawItems = (itemsRes.data ?? []) as MemoryItem[];
       const rawMedia = (mediaRes.data ?? []) as ItemMedia[];
-
-      const totalBytes = rawMedia.reduce(
-        (sum, m) => sum + (Number(m.file_size_bytes) || 0),
+      const rawStoryBytes = (storiesRes.data ?? []).reduce(
+        (sum, s) => sum + (Number(s.file_size_bytes) || 0),
         0
       );
+
+      const totalBytes =
+        rawMedia.reduce(
+          (sum, m) => sum + (Number(m.file_size_bytes) || 0),
+          0
+        ) + rawStoryBytes;
       setUsedBytes(totalBytes);
 
       const allPaths = [

@@ -9,13 +9,18 @@ export interface ActiveFamilyContext {
   userEmail: string | null;
 }
 
+export const ACTIVE_FAMILY_STORAGE_KEY = "family-museum-active-id";
+
 /**
- * Loads the authenticated user's primary family context.
- * Returns null if the user has not created/joined a family yet.
+ * Loads ALL museums (families) the authenticated user belongs to.
  */
-export async function getActiveFamilyContext(
+export async function getUserFamilyContexts(
   supabase: SupabaseClient
-): Promise<ActiveFamilyContext | null> {
+): Promise<{
+  userId: string;
+  userEmail: string | null;
+  memberships: ActiveFamilyContext[];
+} | null> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -25,28 +30,34 @@ export async function getActiveFamilyContext(
   const { data, error } = await supabase
     .from("family_members")
     .select(
-      "role, display_name, family_id, families ( id, name, plan, storage_quota_bytes, created_by, created_at )"
+      "role, display_name, family_id, families ( id, name, plan, storage_quota_bytes, allow_access_requests, created_by, created_at )"
     )
     .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
 
-  if (error || !data || !data.families) {
-    return null;
+  if (error) {
+    throw new Error(`Erro ao carregar museus: ${error.message}`);
   }
 
-  const familyRecord = Array.isArray(data.families)
-    ? data.families[0]
-    : data.families;
+  const memberships: ActiveFamilyContext[] = [];
+  for (const row of data ?? []) {
+    const familyRecord = Array.isArray(row.families)
+      ? row.families[0]
+      : row.families;
+    if (!familyRecord) continue;
 
-  if (!familyRecord) return null;
+    memberships.push({
+      family: familyRecord as Family,
+      role: row.role as FamilyRole,
+      displayName: row.display_name,
+      userId: user.id,
+      userEmail: user.email ?? null,
+    });
+  }
 
   return {
-    family: familyRecord as Family,
-    role: data.role as FamilyRole,
-    displayName: data.display_name,
     userId: user.id,
     userEmail: user.email ?? null,
+    memberships,
   };
 }

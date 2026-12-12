@@ -37,19 +37,27 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isProtected =
     pathname.startsWith("/museu") ||
+    pathname.startsWith("/museus") ||
     pathname.startsWith("/nova") ||
-    pathname.startsWith("/familiares");
+    pathname.startsWith("/familiares") ||
+    pathname.startsWith("/membros");
 
   if (!user && isProtected) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
   if (user && pathname === "/login") {
-    const museuUrl = request.nextUrl.clone();
-    museuUrl.pathname = "/museu";
-    return NextResponse.redirect(museuUrl);
+    const nextPath = request.nextUrl.searchParams.get("next");
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname =
+      nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+        ? nextPath
+        : "/museu";
+    targetUrl.search = "";
+    return NextResponse.redirect(targetUrl);
   }
 
   return supabaseResponse;
